@@ -1330,6 +1330,50 @@ in
   # ═══════════════════ 桌面配置（软链进 ~/.config）═══════════════════
   # Hyprland 0.55 起配置用 Lua：~/.config/hypr/hyprland.lua
   xdg.configFile."hypr/hyprland.lua".source = ./hypr/hyprland.lua;
+
+  # niri 试用配置（见 configuration.nix 的 programs.niri 段）
+  xdg.configFile."niri/config.kdl".source = ./niri/config.kdl;
+
+  # driftwm 试用配置（配置本体写在这里，由 pkgs.formats.toml 生成 TOML；
+  # 见 configuration.nix 的 driftwm 段）。目标：尽量贴 lilith 的手感。
+  xdg.configFile."driftwm/config.toml".source = (pkgs.formats.toml { }).generate "driftwm-config.toml" {
+    mod_key = "super";
+    # 悬停即 focused ⇒ 边框按 border_color_focused 亮起。
+    # lilith 也没有独立 hover 态（只有 focused / urgent / unfocused）。
+    focus_follows_mouse = true;
+
+    navigation = {
+      drift = 0.8;        # 视角滑行惯性：0 = 松手即停，1 = 最飘
+      camera_speed = 0.25; # 相机插值系数，越小越「软」
+      mouse_speed = 1.0;
+      trackpad_speed = 1.0;
+      edge_pan = {
+        zone = 100.0;
+        speed_min = 4.0;
+        speed_max = 10.0;
+      };
+    };
+
+    zoom = {
+      mouse_speed = 1.0;
+      fit_padding = 80.0;
+    };
+
+    snap = {
+      enabled = true;
+      gap = 8.0;          # 吸附后窗口间距（canvas px）
+      distance = 28.0;    # 距边缘多近开始吸（screen px）
+      break_force = 40.0; # 拽开需要多大力（screen px）
+      corners = true;
+      centers = false;
+    };
+
+    decorations = {
+      border_width = 3;
+      border_color = "#333333";
+      border_color_focused = "#66ccff";
+    };
+  };
   # Caelestia 的「用户模板」：~/.config/caelestia/templates/ 下的每个文件都会被
   # Caelestia 的 CLI 在换壁纸/换配色时用当前配色重渲染一遍，写到
   # ~/.local/state/caelestia/theme/<同名文件>。这里用 HM 声明这两份模板的副本

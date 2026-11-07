@@ -437,6 +437,14 @@
       "nix-command"
       "flakes"
     ];
+    # 这台出口走 Clash 透明代理：并发拉 cache.nixos.org 会被掐 TLS
+    # （SSL routines::unexpected eof，单条 curl 正常、nix 并发就崩，实测）。
+    # 关 HTTP/2 并串行化下载后稳定；代价是下载慢一点，换不再随机失败。
+    http2 = false;
+    http-connections = 1;
+    max-substitution-jobs = 1;
+    download-attempts = 10;
+    connect-timeout = 30;
   };
   # auto-optimise-store 已过时，改用定时优化任务
   nix.optimise.automatic = true;
@@ -519,6 +527,22 @@
   };
   # 默认会话（SDDM 登录界面上的下拉框也仍可临时切换）
   services.displayManager.defaultSession = "hyprland-uwsm";
+
+  # ═══════════════════════ 试用 niri（与 Hyprland 并存）═══════════════════════
+  # 目的：验证 niri 的 Overview（缩放到全部工作区/窗口）与滚动平铺的手感。
+  # Hyprland 仍是默认会话；niri 只是多出一个 SDDM 会话项（登录界面下拉框里选 "niri"）。
+  # 回滚：删掉这一段 + home.nix 里 niri/config.kdl 那一行，rebuild。
+  programs.niri = {
+    enable = true;
+    useNautilus = false; # 不额外拉 Nautilus；文件选择器交给 gtk portal
+  };
+
+  # driftwm：无限画布合成器（lilith 那种「相机 + 画布」效果）。上游 NixOS 模块
+  # 依赖 programs.xwayland 与 services.graphical-desktop，这两个选项本 pin 里还没有，
+  # 所以手接：装包（加在下面「系统软件」的 environment.systemPackages 里）、
+  # 注册成 SDDM 会话、安装它自带的 systemd 用户单元。
+  services.displayManager.sessionPackages = [ inputs.driftwm.packages.${pkgs.stdenv.hostPlatform.system}.default ];
+  systemd.packages = [ inputs.driftwm.packages.${pkgs.stdenv.hostPlatform.system}.default ];
 
   # 自动登录：不接显示器时登录界面虽然起得来（HDMI-A-1 是常亮的虚拟输出），但看不见它，
   # 也就没法从 Moonlight 连进来用；开了自动登录，连上就是已登录的桌面。
@@ -652,6 +676,8 @@
   # ═══════════════════════ 系统软件 ═══════════════════════
 
   environment.systemPackages = with pkgs; [
+    # 无限画布合成器 driftwm（见上面「试用 niri / driftwm」段）
+    inputs.driftwm.packages.${pkgs.stdenv.hostPlatform.system}.default
     # 基础工具
     wget
     curl

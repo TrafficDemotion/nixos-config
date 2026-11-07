@@ -24,6 +24,16 @@
       url = "github:caelestia-dots/shell";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # driftwm（无限画布合成器，lilith 那类效果的最接近开源实现）。
+    # 用本机已有的 nixpkgs-unstable 构建（rustc 1.97.1，已在 store 里）：
+    # 它自己 pin 的那份 nixpkgs 工具链在本机没缓存，proxy 拉 substitute 反复失败。
+    # 只取 packages.<system>.default，不用它的 NixOS 模块（那个模块依赖
+    # programs.xwayland / services.graphical-desktop，本 pin 里没有这两个选项）。
+    driftwm = {
+      url = "github:malbiruk/driftwm";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
   };
 
   outputs =

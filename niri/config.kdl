@@ -1,0 +1,81 @@
+// ~/.config/niri/config.kdl
+// 源文件：/etc/nixos/niri/config.kdl（home-manager 软链；改了要 rebuild 才生效）
+// 试用配置（niri 26.04）：只为验证 Overview 的缩放总览 + 滚动平铺手感，
+// 所以没有搬 Hyprland 那套（Caelestia 外壳 / 窗口规则 / 工作区命名）。
+// 不喜欢就删掉 configuration.nix 的 programs.niri 段与此文件，rebuild 回滚。
+
+input {
+    keyboard {
+        xkb { layout "us" }
+        numlock
+    }
+    touchpad {
+        tap
+        natural-scroll
+    }
+}
+
+// 核显输出（理由同 hyprland.lua：这份 EDID 的首选时序是 60Hz，必须写死 144）
+output "HDMI-A-1" {
+    mode "2560x1440@144"
+    scale 1
+}
+
+// 要试的就是这个：总览时缩到 25%（四倍远），背后补一层深灰
+overview {
+    zoom 0.25
+    backdrop-color "#101010"
+}
+
+layout {
+    gaps 8
+    center-focused-column "never"
+    default-column-width { proportion 0.5; }
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+}
+
+// fcitx5：Hyprland 那边靠 uwsm 吃 XDG autostart 启动，niri 不会自动起
+spawn-at-startup "fcitx5" "-d"
+
+binds {
+    // 基础
+    Mod+Return { spawn "kitty"; }
+    Mod+D { spawn "fuzzel"; }
+    Mod+Q repeat=false { close-window; }
+    Mod+Shift+Slash { show-hotkey-overlay; }
+
+    // 总览（也可以鼠标撞左上角热区 / 触控板四指上滑）
+    Mod+Tab { toggle-overview; }
+
+    // 平铺
+    Mod+F { fullscreen-window; }
+    Mod+V { toggle-window-floating; }
+    Mod+R { switch-preset-column-width; }
+    Mod+Shift+R { switch-preset-column-width-back; }
+    Mod+Ctrl+F { expand-column-to-available-width; }
+
+    // 焦点 / 移动（niri：列在横向，工作区纵向叠）
+    Mod+Left  { focus-column-left; }
+    Mod+Down  { focus-window-down; }
+    Mod+Up    { focus-window-up; }
+    Mod+Right { focus-column-right; }
+    Mod+Ctrl+Left  { move-column-left; }
+    Mod+Ctrl+Down  { move-window-down; }
+    Mod+Ctrl+Up    { move-window-up; }
+    Mod+Ctrl+Right { move-column-right; }
+
+    Mod+Page_Down { focus-workspace-down; }
+    Mod+Page_Up   { focus-workspace-up; }
+    Mod+Ctrl+Page_Down { move-column-to-workspace-down; }
+    Mod+Ctrl+Page_Up   { move-column-to-workspace-up; }
+    Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp   cooldown-ms=150 { focus-workspace-up; }
+
+    // 截图
+    Print { screenshot; }
+    Ctrl+Print { screenshot-screen; }
+}
