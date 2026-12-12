@@ -21,7 +21,10 @@
   # 回滚：删掉下面这个 overlays 即可回到 nixpkgs 自带的 Sunshine。
   nixpkgs.overlays = [
     (final: prev: {
-      sunshine = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.callPackage ./pkgs/sunshine.nix { };
+      # 2026-12-12：改用上游原生包（nixpkgs 2026-12-11 的 rev，见 flake.nix 的
+      # nixpkgs-sunshine input）。原 vendored 包 ./pkgs/sunshine.nix 因为上游删了
+      # v2026.910.221003 tag 已无法 fetch；该文件现已不再被引用（可从 git 历史恢复）。
+      sunshine = inputs.nixpkgs-sunshine.legacyPackages.${pkgs.stdenv.hostPlatform.system}.sunshine;
       # gamescope：同样借 unstable 的包（只为这一个包，不动系统 nixpkgs）。
       # 原因：26.05 钉在 3.16.23（2026-04 的 tag），缺上游 PR #2246 对 SDLBackend 的修复
       # ⇒ 关窗时必 SIGABRT（~CSDLBackend 里 m_SDLThread 是 joinable std::thread，析构即
@@ -649,6 +652,21 @@
   #   * 客户端要让它走 **IPv4**：Sunshine 开着 IPv6 监听时 avahi 会广播 ULA，
   #     Moonlight 会优先挑 ULA，而实测同一次配对走 IPv4 成功、走 ULA 失败
   #     （IPv6 侧的 serverinfo 是通的，问题出在配对流程）。
+
+  # ── 2026-12-12 重新开启（用户要求；客户端 = Windows VM104 的 Nightjar）──
+  # capture = wlr 走 Hyprland 的 wlr-screencopy：锁屏时 compositor 拒绝截屏，
+  # 串流期间别让它锁屏（Caelestia idle 180s 会锁）。
+  services.sunshine = {
+    enable = true;
+    autoStart = true;                       # 模块默认 true，写明意图
+    openFirewall = true;                    # TCP 47984/47989/47990/48010 + UDP 47998-48002/48010
+    settings = {
+      capture = "wlr";                      # Hyprland 官方推荐
+      address_family = "both";
+      encoder = "vaapi";                    # 核显 UHD 730 走 VAAPI
+      output_name = "HDMI-A-1";             # 假 EDID 喂出的固定输出
+    };
+  };
 
   # ═══════════════════════ SSH / 安全 ═══════════════════════
 

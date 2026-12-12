@@ -6,13 +6,22 @@
     # 之后想升级用：sudo nix flake update --flake /etc/nixos
     nixpkgs.url = "github:NixOS/nixpkgs/a3116115851d68b8952a2a4221cc25a84e56b532";
 
-    # 只为 Sunshine 这一个包引入 unstable 的包集：nixpkgs（含 unstable）里的 sunshine
-    # 都还停在 2026.516.143833，其 wlr 抓屏会以 ~1 GB/min 泄漏 dma-buf 内存（实测：
-    # 连上客户端约 4 分钟后 guest 内存见底、Hyprland 在 screencopy 路径 SEGV 进 safe
-    # mode；停掉 sunshine 进程立即释放）。这里用 unstable 的包集去 callPackage
-    # ./pkgs/sunshine.nix（本地 vendored 的包定义，升到上游 v2026.910.221003，
-    # 含 2026-06 的 wlroots DMA-BUF modifier 修复与后续泄漏修复）。
+    # nixpkgs-unstable：给 gamescope 与 driftwm 用的第二套包集（各取一个包）。
+    # 历史：2026-09 曾用它 callPackage 本地 vendored 的 ./pkgs/sunshine.nix（当时
+    # 26.05/unstable 的 sunshine 2026.516 有 wlr 抓屏 ~1 GB/min 的 dma-buf 泄漏，
+    # 连上约 4 分钟 guest 内存见底、Hyprland 在 screencopy 路径 SEGV）；2026-12-12
+    # Sunshine 改用下面 nixpkgs-sunshine 那条钉住的 rev，详见那段注释。
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+
+    # 2026-12-12：Sunshine 改用「上游 nixpkgs 原生包」。
+    # 原来 vendored 的 ./pkgs/sunshine.nix 钉的是上游 v2026.910.221003，而那个
+    # tag 已被上游删除（`git ls-remote --tags` 里没有 ⇒ fetchFromGitHub 直接
+    # `couldn't find remote ref`），本机锁的 nixpkgs-unstable（2026-09-10）里
+    # 的 sunshine 也指同一个 tag、一样坏。这里单独钉一个 2026-12-11 的 rev，
+    # 只从它取 sunshine（版本 2026.914.233613，仍含 wlr DMA-BUF 泄漏修复；
+    # 实测 `nix build --dry-run` 全是 will be fetched、无 will be built，
+    # 即 hydra 有二进制缓存，本机不用编译）。gamescope 仍走原 nixpkgs-unstable。
+    nixpkgs-sunshine.url = "github:NixOS/nixpkgs/a349d4b3ce421fa2a68b233bf13609665ebf0884";
 
     home-manager = {
       url = "github:nix-community/home-manager/release-26.05";

@@ -199,8 +199,8 @@ in
       # 核显无输出、网络不通，只能在 PVE 控制台硬重启）。所以照抄上游前两条、去掉第三条，
       # 另有 configuration.nix 里的 systemd.sleep 硬闸兜底。
       # 历史：2026-09-11 之前为了"当串流主机时锁屏会让串流断开"把第一条（自动锁屏）删了；
-      # 现在这台机器不再当串流主机（见 configuration.nix 里 services.sunshine 那段说明），
-      # 自动锁屏已按上游默认恢复。
+      # 2026-12-12 重新当串流主机后仍保持上游默认（180s 锁屏）——capture=wlr 在锁屏时
+      # 抓不到画面，所以**串流期间不要让它锁屏**（持续动键鼠会重置 idle 计时）。
       general.idle.timeouts = [
         # 空闲 3 分钟自动锁屏（Caelestia 自带锁屏，动一下键鼠就回桌面）。
         { timeout = 180; idleAction = "lock"; }
@@ -1320,7 +1320,7 @@ in
     # 终端屏保（drift，https://github.com/phlx0/drift）：空闲若干秒后把终端变成
     # 动态壁纸，按任意键回到提示符。包定义在 ./pkgs/drift.nix —— 上游 flake 的
     # vendorHash 是占位符（作者自己让人 nix build 一次再回填），且钉了 unstable 的
-    # nixpkgs，所以像 sunshine 那样 vendored 一份走我们自己的 nixpkgs。
+    # nixpkgs，所以像 neominimap 那样 vendored 一份走我们自己的 nixpkgs。
     (pkgs.callPackage ./pkgs/drift.nix { })
 
     # 键盘 → 虚拟 Xbox 手柄（见下面 systemd.user.services.evsieve-pad）
