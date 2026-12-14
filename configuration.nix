@@ -665,6 +665,9 @@
       address_family = "both";
       encoder = "vaapi";                    # 核显 UHD 730 走 VAAPI
       output_name = "HDMI-A-1";             # 假 EDID 喂出的固定输出
+      # NPM 反代域名 sunshine.105.homelab.006093.xyz —— Sunshine 的 CSRF 校验会拦住
+      # 非白名单 Origin 的 WebUI POST（报 Missing CSRF token），所以把域名加进白名单。
+      csrf_allowed_origins = "https://sunshine.105.homelab.006093.xyz";
     };
   };
 
