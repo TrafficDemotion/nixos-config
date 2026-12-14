@@ -464,10 +464,10 @@
   # ═════════════════════════ NAS（TrueNAS CIFS）═════════════════════
 
   fileSystems."/mnt/truenas/DATA" = {
-    device = "//192.168.2.120/DATA";
+    device = "//192.168.2.88/DATA";
     fsType = "cifs";
     options = [
-      "credentials=/etc/samba/truenas-credentials"
+      "guest"
       "vers=3.0"
       "uid=1000"
       "gid=100"
@@ -481,10 +481,10 @@
     ];
   };
   fileSystems."/mnt/truenas/PICTRUES-MEDIAS" = {
-    device = "//192.168.2.120/PICTRUES-MEDIAS";
+    device = "//192.168.2.88/PICTRUES-MEDIAS";
     fsType = "cifs";
     options = [
-      "credentials=/etc/samba/truenas-credentials"
+      "guest"
       "vers=3.0"
       "uid=1000"
       "gid=100"
@@ -497,10 +497,10 @@
     ];
   };
   fileSystems."/mnt/truenas/DOWNLOAD" = {
-    device = "//192.168.2.120/DOWNLOAD";
+    device = "//192.168.2.88/DOWNLOAD";
     fsType = "cifs";
     options = [
-      "credentials=/etc/samba/truenas-credentials"
+      "guest"
       "vers=3.0"
       "uid=1000"
       "gid=100"
@@ -650,23 +650,10 @@
   #     Moonlight 会优先挑 ULA，而实测同一次配对走 IPv4 成功、走 ULA 失败
   #     （IPv6 侧的 serverinfo 是通的，问题出在配对流程）。
 
-  # ── 2026-12-12 重新开启（用户要求；客户端 = Windows VM104 的 Nightjar）──
-  # capture = wlr 走 Hyprland 的 wlr-screencopy：锁屏时 compositor 拒绝截屏，
-  # 串流期间别让它锁屏（Caelestia idle 180s 会锁）。
-  services.sunshine = {
-    enable = true;
-    autoStart = true;                       # 模块默认 true，写明意图
-    openFirewall = true;                    # TCP 47984/47989/47990/48010 + UDP 47998-48002/48010
-    settings = {
-      capture = "wlr";                      # Hyprland 官方推荐
-      address_family = "both";
-      encoder = "vaapi";                    # 核显 UHD 730 走 VAAPI
-      output_name = "HDMI-A-1";             # 假 EDID 喂出的固定输出
-      # NPM 反代域名 sunshine.105.homelab.006093.xyz —— Sunshine 的 CSRF 校验会拦住
-      # 非白名单 Origin 的 WebUI POST（报 Missing CSRF token），所以把域名加进白名单。
-      csrf_allowed_origins = "https://sunshine.105.homelab.006093.xyz";
-    };
-  };
+  # 2026-12-14：按要求移除 .173 的串流主机（Sunshine）——现役串流主机是 R730 上的 nixos 副本
+  # （.231）；这台旧机开 Sunshine 会同名 mDNS（nixos）互扰、还会把 .231 的 Nightjar 地址表
+  # 混进 .173 的地址导致反复掉配对。恢复：把 services.sunshine 块（capture=wlr/vaapi/
+  # output_name=HDMI-A-1）加回来即可。
 
   # ═══════════════════════ SSH / 安全 ═══════════════════════
 
