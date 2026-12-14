@@ -12,19 +12,16 @@
 {
   imports = [ ./hardware-configuration.nix ./kernelsu-waydroid/default.nix ./rclone-alist.nix ];
 
-  # Sunshine 用一个本地 vendored 的包定义（./pkgs/sunshine.nix）升到上游
-  # v2026.910.221003：nixpkgs 26.05 与 unstable 都还停在 2026.516，而那个版本的
-  # wlr 抓屏会以 ~1 GB/min 泄漏 dma-buf 内存（实测：连上客户端约 4 分钟后 guest
-  # 内存见底、Hyprland 在 screencopy 路径 SEGV 进 safe mode；停掉 sunshine 进程
-  # 内存立刻全回来）。新版含 2026-06 的 wlroots DMA-BUF modifier 修复与后续两个
-  # 泄漏修复。用 unstable 的包集来 callPackage，保证 Qt6/cmake 等依赖够新。
-  # 回滚：删掉下面这个 overlays 即可回到 nixpkgs 自带的 Sunshine。
+  # 2026-12-14：Sunshine 改用 ./pkgs/sunshine-appimage.nix（包上游 nightly
+  # AppImage 2026.1214.917）。原因：nixpkgs（含 master）仍停在 2026.914.233613，
+  # 那个版本 wlr screencopy 的 DMA-BUF 泄漏（issue #5810）还在 —— 实测串流 81
+  # 分钟吃光 24G RAM + 20G swap（OOM 时 shmem ≈ 22.7G，进程 RSS 都很小）；
+  # 修复 PR #5764（2026-10-09）/#6248（2026-12-10）在 2026.914 之后，而新源码
+  # 把第三方依赖改成了 CPM（configure 时联网下载），nixpkgs 构建配方还没跟上。
+  # 回滚：把下面 sunshine 这行去掉即回 nixpkgs 的 2026.914。
   nixpkgs.overlays = [
     (final: prev: {
-      # 2026-12-12：改用上游原生包（nixpkgs 2026-12-11 的 rev，见 flake.nix 的
-      # nixpkgs-sunshine input）。原 vendored 包 ./pkgs/sunshine.nix 因为上游删了
-      # v2026.910.221003 tag 已无法 fetch；该文件现已不再被引用（可从 git 历史恢复）。
-      sunshine = inputs.nixpkgs-sunshine.legacyPackages.${pkgs.stdenv.hostPlatform.system}.sunshine;
+      sunshine = prev.callPackage ./pkgs/sunshine-appimage.nix { };
       # gamescope：同样借 unstable 的包（只为这一个包，不动系统 nixpkgs）。
       # 原因：26.05 钉在 3.16.23（2026-04 的 tag），缺上游 PR #2246 对 SDLBackend 的修复
       # ⇒ 关窗时必 SIGABRT（~CSDLBackend 里 m_SDLThread 是 joinable std::thread，析构即
